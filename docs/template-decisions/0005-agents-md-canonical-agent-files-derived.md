@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 # AGENTS.md is canonical; agent files are pointers or checked copies
 
