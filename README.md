@@ -16,12 +16,10 @@
 ```bash
 gh repo create my-app --template DaurelMergui/repo-template --private --clone
 cd my-app
-bash scripts/apply-flavour.sh node-docker   # or python-docker
-bash scripts/init.sh my-app
-bash scripts/sync-labels.sh
+bash scripts/setup.sh   # asks for flavour and name; or: --flavour node-docker --name my-app --yes
 ```
 
-Four commands to a repo with linted, tested, scanned CI, a hardened supply chain, and rules your coding agents will follow.
+One command to a repo with linted, tested, scanned CI, a hardened supply chain, and rules your coding agents will follow.
 
 ## Why this one
 

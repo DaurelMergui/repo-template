@@ -56,3 +56,6 @@ Every repo created from this template follows these rules. Words in bold are def
 
 ## 10. Definition of done for a new repo
 The repo was created from the template, `scripts/init.sh` was run, labels exist, `scripts/repo-settings.sh` has run, CI is green on `main`, and the first ADR is recorded.
+
+## 6. Setup
+- `scripts/setup.sh` is the one-time entry point (ADR 0004): flavour (or `none`), project name, owner, labels. It prompts when a terminal is attached; without one, a missing required flag is a usage error (exit 2). It refuses to run once `flavours/` is gone. `apply-flavour.sh`, `init.sh` and `sync-labels.sh` remain the primitives it calls. Tests live in `.github/template-tests/` and run on Linux and Windows in CI; `init.sh` removes them from adopted repos.

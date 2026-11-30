@@ -30,8 +30,7 @@ jobs:
           git archive HEAD | tar -x -C "$W"
           cd "$W"
           git init -q
-          bash scripts/apply-flavour.sh "${{ matrix.flavour }}"
-          bash scripts/init.sh canary DaurelMergui
+          bash scripts/setup.sh --flavour "${{ matrix.flavour }}" --name canary --owner DaurelMergui --no-labels --yes
           git add -A
           git -c user.name=canary -c user.email=canary@example.com commit -qm canary
           echo "W=$W" >> "$GITHUB_ENV"
