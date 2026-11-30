@@ -54,6 +54,7 @@ A flavour adds a stack on top of the base. Applying one copies it into the root 
 | Flavour | Stack | CI |
 |---|---|---|
 | `node-docker` | Node 20, eslint, `node --test`, Dockerfile with healthcheck | lint, test, build, smoke-test the image, SBOM and scan |
+| `go-docker` | Go 1.27 `net/http` service, distroless non-root image, golangci-lint, govulncheck | lint, race-tested, govulncheck, build, smoke-test, SBOM and scan |
 | `python-docker` | FastAPI, Postgres, Alembic, uv, ruff, pytest, docker compose | lint, test in Docker, build, smoke-test, SBOM and scan |
 
 ## What is in the base

@@ -43,3 +43,17 @@ updates:
     cooldown:
       default-days: 7
     labels: [enhancement, agent:zeus]
+  - package-ecosystem: gomod
+    directory: /flavours/go-docker
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [enhancement, agent:zeus]
+  - package-ecosystem: docker
+    directory: /flavours/go-docker
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [enhancement, agent:zeus]

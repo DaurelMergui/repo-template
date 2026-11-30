@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavour: [python-docker, node-docker]
+        flavour: [python-docker, node-docker, go-docker]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,6 +52,11 @@ jobs:
           docker build -t canary:test .
       - name: Python version check
         if: matrix.flavour == 'python-docker'
+        run: |
+          cd "$W"
+          bash scripts/check-versions.sh
+      - name: Go version check
+        if: matrix.flavour == 'go-docker'
         run: |
           cd "$W"
           bash scripts/check-versions.sh
