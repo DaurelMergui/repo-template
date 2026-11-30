@@ -240,3 +240,81 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src \
             semgrep/semgrep:1.186.0@sha256:6e1b04340e60e910fbb4ddbf3c857ab0918f064417ad5ac530014ccb3cf8c8f1 \
             semgrep scan --config p/default --metrics=off --error --exclude node_modules .
+
+  flavour-go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flavours/go-docker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: flavours/go-docker/go.mod
+          cache-dependency-path: flavours/go-docker/go.sum
+      - name: Go versions agree (go.mod, Dockerfile)
+        run: bash scripts/check-versions.sh
+      - name: go.mod and go.sum are tidy
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+      - name: gofmt
+        run: |
+          out=$(gofmt -l .)
+          [ -z "$out" ] || { echo "not formatted:"; echo "$out"; exit 1; }
+      - name: Lint (golangci-lint, version pinned in go.mod)
+        run: go tool golangci-lint run
+      - name: Test (race detector)
+        run: go test -race -count=1 ./...
+      - name: govulncheck (known vulnerabilities reachable from the code, version pinned in go.mod)
+        run: go tool govulncheck ./...
+      - name: Build Docker image
+        run: docker build -t app:ci .
+      - name: Trivy image scan (CVEs in OS packages and libraries; HIGH/CRITICAL with a fix available)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress app:ci
+      - name: SBOM (Syft) and Grype scan (second opinion; HIGH/CRITICAL with a fix available)
+        run: |
+          mkdir -p sbom
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/sbom:/out" \
+            ghcr.io/anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a \
+            app:ci -o spdx-json=/out/sbom.spdx.json
+          docker run --rm -v "$PWD/sbom:/out" \
+            ghcr.io/anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c \
+            sbom:/out/sbom.spdx.json --fail-on high --only-fixed
+      - name: Keep the SBOM
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-go
+          path: flavours/go-docker/sbom/sbom.spdx.json
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Trivy config scan (Dockerfile and compose misconfigurations)
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work \
+            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            config --exit-code 1 --severity HIGH,CRITICAL .
+      - name: Smoke test image
+        run: |
+          docker run -d --name smoke -p 8080:8080 app:ci
+          for _ in $(seq 1 10); do
+            if curl -sf http://localhost:8080/health; then
+              echo "health check passed"
+              break
+            fi
+            sleep 1
+          done
+          curl -sf http://localhost:8080/health || { echo "health check failed"; docker logs smoke; exit 1; }
+          # The image has no shell: run the HEALTHCHECK command (the binary probing itself) and check the user.
+          docker exec smoke /app -healthcheck && echo "healthcheck command exit 0"
+          uid="$(docker inspect --format '{{.Config.User}}' smoke)"
+          echo "user=$uid"
+          case "$uid" in root|0|"") echo "image runs as root"; exit 1 ;; esac
+      - name: Cleanup
+        if: always()
+        run: docker rm -f smoke || true
