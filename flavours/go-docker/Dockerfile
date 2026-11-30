@@ -5,10 +5,10 @@ COPY cmd ./cmd
 COPY internal ./internal
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app ./cmd/app
 
-# Distroless static: no shell, no package manager, runs as uid 65532.
+# Distroless static: no shell, no package manager, runs as the nonroot user (uid 65532).
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 COPY --from=build /out/app /app
-USER nonroot:nonroot
+USER 65532:65532
 EXPOSE 8080
 # The image has no shell or curl, so the binary probes itself.
 HEALTHCHECK --interval=30s --timeout=3s CMD ["/app", "-healthcheck"]
