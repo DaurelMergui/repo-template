@@ -21,6 +21,10 @@ bash scripts/setup.sh   # asks for flavour, name and agents; or: --flavour node-
 
 One command to a repo with linted, tested, scanned CI, a hardened supply chain, and rules your coding agents will follow.
 
+<img src="docs/assets/demo.svg" alt="Terminal demo: setup.sh creates a node-docker repo with Claude and Cursor agent files, and sync-agents.sh --check catches a stale copy" width="900">
+
+The demo above is real output from `scripts/setup.sh` and `scripts/sync-agents.sh`, rebuilt with `python docs/assets/make-demo.py`.
+
 ## Why this one
 
 Most templates give you files on day one and let them rot. This one is built around three ideas.
