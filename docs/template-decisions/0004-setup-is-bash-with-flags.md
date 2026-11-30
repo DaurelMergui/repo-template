@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 # Setup is one bash script with flags, not a runtime CLI
 
