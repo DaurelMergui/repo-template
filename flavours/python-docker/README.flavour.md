@@ -4,4 +4,4 @@ FastAPI + SQLAlchemy + Alembic + Postgres service. Dependencies are managed with
 
 Local development: `uv sync`, `docker compose up -d db`, then `uv run pytest`. After changing dependencies run `uv lock`.
 
-`bash scripts/test-in-docker.sh` runs ruff, migrations and pytest in Docker against a throwaway Postgres, taking its images from the Dockerfile and `docker-compose.yml`; use it where `uv sync` cannot build locally. `bash scripts/check-versions.sh` (also run in CI) fails when the Python and uv versions in the Dockerfile, `.python-version`, `pyproject.toml` and the workflow disagree, because Dependabot only bumps the Dockerfile.
+`bash scripts/test-in-docker.sh` runs ruff, migrations and pytest in Docker against a throwaway Postgres, taking its images from the Dockerfile and `docker-compose.yml`; use it where `uv sync` cannot build locally. `bash scripts/check-versions.sh` (also run in CI) fails when the Python versions in the Dockerfile, `.python-version` and `pyproject.toml` disagree, because Dependabot only bumps the Dockerfile. The uv version is pinned once, in the Dockerfile; CI reads it from there for `setup-uv`.
