@@ -71,6 +71,8 @@ jobs:
           persist-credentials: false
       - name: setup.sh accepts valid input and rejects invalid input (ADR 0004)
         run: bash .github/template-tests/setup.sh "$PWD"
+      - name: sync-agents.sh generates, checks and repairs agent files (ADR 0005)
+        run: bash .github/template-tests/agents.sh "$PWD"
 
   drift-script:
     runs-on: ubuntu-latest

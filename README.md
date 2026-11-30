@@ -16,7 +16,7 @@
 ```bash
 gh repo create my-app --template DaurelMergui/repo-template --private --clone
 cd my-app
-bash scripts/setup.sh   # asks for flavour and name; or: --flavour node-docker --name my-app --yes
+bash scripts/setup.sh   # asks for flavour, name and agents; or: --flavour node-docker --name my-app --agents claude,cursor --yes
 ```
 
 One command to a repo with linted, tested, scanned CI, a hardened supply chain, and rules your coding agents will follow.
@@ -39,6 +39,7 @@ Most templates give you files on day one and let them rot. This one is built aro
 | SBOM and image vulnerability gate | yes | rarely | n/a |
 | Detects and repairs drift after you adopt it | yes | no | copier only |
 | Agent rules, ADRs, glossary, triage labels | yes | no | no |
+| One `AGENTS.md` kept in sync with Claude, Copilot, Cursor and Gemini files | yes | no | no |
 | Scripts tested in CI on Linux and Windows | yes | rarely | n/a |
 | Needs a tool beyond `git`, `bash` and `gh` | no | no | yes |
 
@@ -62,6 +63,18 @@ A flavour adds a stack on top of the base. Applying one copies it into the root 
 | `.github/workflows/` | CI, managed quality gates, main guard, release, pin freshness, drift |
 | `.github/` | Issue forms, PR template, CODEOWNERS, labels, Dependabot |
 | `scripts/` | `apply-flavour`, `init`, `sync-labels`, `sync-from-template`, `check` (run the CI gates locally), `repo-settings` |
+
+## Agent files
+
+`AGENTS.md` is the single source of rules. Pick the tools your team uses and setup creates their files: `CLAUDE.md` (a pointer), `.github/copilot-instructions.md`, `.cursor/rules/agents.mdc` and `GEMINI.md` (generated copies). Codex and OpenCode read `AGENTS.md` directly.
+
+```bash
+bash scripts/sync-agents.sh --add cursor   # add a tool later
+bash scripts/sync-agents.sh                # regenerate after editing AGENTS.md
+bash scripts/sync-agents.sh --check        # CI runs this and fails on a stale copy
+```
+
+Using the Hermes multi-agent setup? `--conventions hermes` appends its operator conventions once.
 
 ## Keeping a repo up to date
 

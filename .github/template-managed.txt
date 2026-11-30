@@ -15,6 +15,7 @@ docs/agents/domain.md
 docs/agents/issue-tracker.md
 docs/agents/triage-labels.md
 scripts/check-pins.sh
+scripts/sync-agents.sh
 scripts/check.sh
 scripts/repo-settings.sh
 scripts/sync-from-template.sh
