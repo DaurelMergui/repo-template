@@ -20,6 +20,10 @@ bash scripts/check.sh      # lint and security gates, same pins as CI (needs Doc
 - A change to a flavour must still build and pass the canary: `canary.yml` applies each flavour in a scratch copy.
 - Show the command output for lint and tests in the PR. Do not paraphrase it.
 
+## Updating the README demo
+
+If you change what `setup.sh` or `sync-agents.sh` prints, rebuild the demo with `python docs/assets/make-demo.py` and commit `docs/assets/demo.svg`. It runs the real scripts; do not edit the SVG by hand.
+
 ## Adding a flavour
 
 Create `flavours/<name>/` with its own `.github/workflows/ci.yml`, `dependabot.yml`, Dockerfile if relevant, a test, and a `README.flavour.md`. Add it to the canary matrix and the README table.
