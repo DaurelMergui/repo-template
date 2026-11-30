@@ -162,11 +162,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Read the uv version from the Dockerfile (the single uv pin)
+        id: uv
+        run: |
+          v=$(sed -n 's#^FROM ghcr.io/astral-sh/uv:\([0-9.]*\)@.*#\1#p' Dockerfile | head -n1)
+          test -n "$v" || { echo "could not read the uv version from the Dockerfile"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.13.9"
+          version: ${{ steps.uv.outputs.version }}
           enable-cache: false
-      - name: Python and uv versions agree (Dockerfile, .python-version, pyproject, setup-uv)
+      - name: Python versions agree (Dockerfile, .python-version, pyproject)
         run: bash scripts/check-versions.sh
       - name: Lockfile is up to date
         run: uv lock --check
