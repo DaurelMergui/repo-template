@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavour: [python-docker, node-docker, go-docker]
+        flavour: [python-docker, node-docker, go-docker, terraform]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +47,7 @@ jobs:
           # pinact is the only gate that legitimately runs in CI only
           if grep "skipped:" check.out | grep -v "runs in CI only"; then echo "a gate was skipped in adopted form"; exit 1; fi
       - name: Flavour image builds
+        if: matrix.flavour != 'terraform'
         run: |
           cd "$W"
           docker build -t canary:test .
@@ -55,6 +56,27 @@ jobs:
         run: |
           cd "$W"
           bash scripts/check-versions.sh
+      - name: Read the Terraform version
+        if: matrix.flavour == 'terraform'
+        id: tf
+        run: echo "version=$(tr -d '[:space:]' < "$W/.terraform-version")" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        if: matrix.flavour == 'terraform'
+        with:
+          terraform_version: ${{ steps.tf.outputs.version }}
+          terraform_wrapper: false
+      - name: Terraform gates pass in adopted form
+        if: matrix.flavour == 'terraform'
+        run: |
+          cd "$W"
+          bash scripts/check-versions.sh
+          terraform fmt -check -recursive
+          for d in modules/*/ envs/*/; do
+            terraform -chdir="$d" init -input=false -backend=false -lockfile=readonly
+            terraform -chdir="$d" validate
+            [ -d "$d/tests" ] && terraform -chdir="$d" test
+          done
+          exit 0
       - name: Go version check
         if: matrix.flavour == 'go-docker'
         run: |

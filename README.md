@@ -55,6 +55,7 @@ A flavour adds a stack on top of the base. Applying one copies it into the root 
 |---|---|---|
 | `node-docker` | Node 20, eslint, `node --test`, Dockerfile with healthcheck | lint, test, build, smoke-test the image, SBOM and scan |
 | `go-docker` | Go 1.27 `net/http` service, distroless non-root image, golangci-lint, govulncheck | lint, race-tested, govulncheck, build, smoke-test, SBOM and scan |
+| `terraform` | Credential-free example module and environment, `terraform test`, provider locks for every platform | fmt, validate, TFLint, test, terraform-docs drift, Trivy and Checkov, plan on PRs |
 | `python-docker` | FastAPI, Postgres, Alembic, uv, ruff, pytest, docker compose | lint, test in Docker, build, smoke-test, SBOM and scan |
 
 ## What is in the base

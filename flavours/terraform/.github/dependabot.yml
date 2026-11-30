@@ -1,0 +1,19 @@
+# Replaces the base dependabot.yml when the terraform flavour is applied.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [enhancement, agent:zeus]
+  - package-ecosystem: terraform
+    directories:
+      - /envs/*
+      - /modules/*
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [enhancement, agent:zeus]

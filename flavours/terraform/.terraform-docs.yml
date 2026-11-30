@@ -1,0 +1,12 @@
+formatter: "markdown table"
+output:
+  file: README.md
+  mode: inject
+sort:
+  enabled: true
+  by: name
+# The providers table prints the version the lock file resolved, so every Dependabot
+# provider bump would make the README stale. The requirements table shows the constraint.
+sections:
+  hide:
+    - providers

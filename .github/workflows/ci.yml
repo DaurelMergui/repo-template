@@ -318,3 +318,74 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker rm -f smoke || true
+
+  flavour-terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flavours/terraform
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the Terraform version from .terraform-version (the single pin)
+        id: tf
+        run: |
+          v=$(tr -d '[:space:]' < .terraform-version)
+          test -n "$v" || { echo ".terraform-version is empty"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.tf.outputs.version }}
+          terraform_wrapper: false
+      - name: Terraform version agrees with every required_version
+        run: bash scripts/check-versions.sh
+      - name: Format (terraform fmt -check)
+        run: terraform fmt -check -recursive -diff
+      - name: Validate (every module and environment)
+        run: |
+          for d in modules/*/ envs/*/; do
+            echo "== $d"
+            terraform -chdir="$d" init -input=false -backend=false -lockfile=readonly
+            terraform -chdir="$d" validate
+          done
+      - name: Provider locks are complete (checksums for linux, macOS and Windows)
+        run: |
+          for d in modules/*/ envs/*/; do
+            terraform -chdir="$d" providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_amd64 -platform=darwin_arm64 -platform=windows_amd64
+          done
+          git diff --exit-code -- '*.terraform.lock.hcl'
+      - name: TFLint
+        run: |
+          docker run --rm -v "$PWD:/data" -w /data \
+            ghcr.io/terraform-linters/tflint:v0.66.0@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc \
+            --recursive
+      - name: Test (terraform test; no credentials needed)
+        run: |
+          for d in modules/*/; do
+            [ -d "$d/tests" ] || continue
+            echo "== $d"
+            terraform -chdir="$d" test
+          done
+      - name: terraform-docs is up to date
+        env:
+          TFDOCS_IMAGE: quay.io/terraform-docs/terraform-docs:0.25.1@sha256:7b2a74a2b9a9e6af41200335da47b73a64c39a0edd5afb91bc921f0a77eae681
+        run: |
+          bash scripts/docs.sh
+          git diff --exit-code -- '*.md' || { echo "module README is stale: run bash scripts/docs.sh"; exit 1; }
+      - name: Trivy config scan (misconfigurations; HIGH/CRITICAL)
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work \
+            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            config --exit-code 1 --severity HIGH,CRITICAL .
+      - name: Checkov (policy checks on the Terraform)
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work \
+            bridgecrew/checkov:3.4.11@sha256:68da9ede242807850ab346b533dc1e4d2b00e15a9e6b4b595654d39c7f2e2566 \
+            --config-file .checkov.yml -d .
+      - name: Plan (pull requests; shown in the job summary)
+        if: github.event_name == 'pull_request'
+        run: |
+          terraform -chdir=envs/dev init -input=false -lockfile=readonly
+          terraform -chdir=envs/dev plan -input=false -no-color | tee plan.txt
+          { echo '### terraform plan (envs/dev)'; echo '```'; tail -n 60 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
