@@ -21,6 +21,8 @@ fresh; expect 0 "python-docker" -- bash scripts/setup.sh --flavour python-docker
   test -f pyproject.toml && test ! -d flavours && echo "ok   python-docker result" || { echo "FAIL python result"; fails=1; }
 fresh; expect 0 "go-docker" -- bash scripts/setup.sh --flavour go-docker --name smoke-go --owner DaurelMergui --no-labels --yes
   test -f go.mod && test ! -d flavours && head -1 go.mod | grep -q '^module github.com/DaurelMergui/smoke-go$' && ! grep -rq 'OWNER/PROJECT' --include='*.go' --include=go.mod . && grep -q smoke-go cmd/app/main.go && echo "ok   go-docker result" || { echo "FAIL go-docker result"; fails=1; }
+fresh; expect 0 "terraform" -- bash scripts/setup.sh --flavour terraform --name smoke-tf --owner DaurelMergui --no-labels --yes
+  test -f .terraform-version && test -f envs/dev/main.tf && test ! -d flavours && test ! -f Dockerfile && grep -q terraform .github/dependabot.yml && ! grep -q docker .github/dependabot.yml && echo "ok   terraform result" || { echo "FAIL terraform result"; fails=1; }
 fresh; expect 0 "none" -- bash scripts/setup.sh --flavour none --name smoke-none --owner DaurelMergui --no-labels --yes
   test ! -d flavours && test ! -f Dockerfile && ! grep -q flavours .github/dependabot.yml && grep -q github-actions .github/dependabot.yml && head -1 README.md | grep -q '^# smoke-none$' && echo "ok   none result" || { echo "FAIL none result"; fails=1; }
 fresh; expect 0 "agents + hermes conventions" -- bash scripts/setup.sh --flavour none --name smoke-ag --owner DaurelMergui --no-labels --yes --agents claude,copilot,cursor,gemini --conventions hermes

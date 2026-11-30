@@ -57,3 +57,12 @@ updates:
     cooldown:
       default-days: 7
     labels: [enhancement, agent:zeus]
+  - package-ecosystem: terraform
+    directories:
+      - /flavours/terraform/envs/*
+      - /flavours/terraform/modules/*
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [enhancement, agent:zeus]
