@@ -1,22 +1,89 @@
+<div align="center">
+
+<img src="docs/assets/social-preview.png" alt="repo-template" width="720">
+
 # repo-template
 
-Starting point for new repositories. Implements the [scaffold standard](docs/SCAFFOLD-STANDARD.md).
+**The repo template that stays current, stays secure, and that AI agents can work in safely.**
 
-## Use it
+[![CI](https://github.com/DaurelMergui/repo-template/actions/workflows/ci.yml/badge.svg)](https://github.com/DaurelMergui/repo-template/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DaurelMergui/repo-template/badge)](https://scorecard.dev/viewer/?uri=github.com/DaurelMergui/repo-template)
+[![Release](https://img.shields.io/github/v/release/DaurelMergui/repo-template)](https://github.com/DaurelMergui/repo-template/releases)
+[![License](https://img.shields.io/github/license/DaurelMergui/repo-template)](LICENSE)
 
-1. On GitHub: **Use this template**, or `gh repo create <name> --template DaurelMergui/repo-template --private`.
-2. Pick a flavour: `bash scripts/apply-flavour.sh node-docker` or `python-docker` (copies `flavours/<name>/` into the root and removes `flavours/`). Flavours: `node-docker` (Node, eslint, `node --test`), `python-docker` (FastAPI + Postgres, uv, ruff, pytest).
-3. Replace `OWNER`/`PROJECT` placeholders: `bash scripts/init.sh <project-name>`.
-4. Create the labels: `bash scripts/sync-labels.sh`.
-5. Fill in `GLOSSARY.md`, then record the first decisions as ADRs in `docs/adr/`.
+</div>
+
+```bash
+gh repo create my-app --template DaurelMergui/repo-template --private --clone
+cd my-app
+bash scripts/apply-flavour.sh node-docker   # or python-docker
+bash scripts/init.sh my-app
+bash scripts/sync-labels.sh
+```
+
+Four commands to a repo with linted, tested, scanned CI, a hardened supply chain, and rules your coding agents will follow.
+
+## Why this one
+
+Most templates give you files on day one and let them rot. This one is built around three ideas.
+
+| | What you get | How |
+|---|---|---|
+| **Stays current** | A repo made from it keeps matching the template | `scripts/sync-from-template.sh` and a `template-drift` workflow compare your managed files with the latest release and report the difference. `--apply` repairs them. A monthly canary builds every flavour from scratch, so the template itself cannot rot unnoticed. |
+| **Stays secure** | Supply-chain hygiene without the research | Every action is pinned to a full commit SHA (checked by `pinact`). Dependabot covers actions, packages and Docker. Image jobs produce an SPDX SBOM (Syft) and fail on fixable HIGH/CRITICAL findings (Grype, Trivy). Workflows default to `contents: read`. The template runs OpenSSF Scorecard and CodeQL on itself. |
+| **Agent-safe** | Coding agents behave like teammates | `AGENTS.md` sets the rules: branch and PR only, never merge `main`, show verification output, escalate anything with downtime, spend or data loss. Decisions live in `docs/adr/` as ADRs the agents must not contradict. A `GLOSSARY.md` fixes the vocabulary. Triage labels (`ready-for-agent`, `ready-for-human`) route work. |
+
+### How it compares
+
+| | repo-template | Typical GitHub template | cookiecutter / copier |
+|---|:-:|:-:|:-:|
+| Actions pinned to SHAs, verified in CI | yes | rarely | n/a |
+| SBOM and image vulnerability gate | yes | rarely | n/a |
+| Detects and repairs drift after you adopt it | yes | no | copier only |
+| Agent rules, ADRs, glossary, triage labels | yes | no | no |
+| Scripts tested in CI on Linux and Windows | yes | rarely | n/a |
+| Needs a tool beyond `git`, `bash` and `gh` | no | no | yes |
+
+## Flavours
+
+A flavour adds a stack on top of the base. Applying one copies it into the root and removes `flavours/`.
+
+| Flavour | Stack | CI |
+|---|---|---|
+| `node-docker` | Node 20, eslint, `node --test`, Dockerfile with healthcheck | lint, test, build, smoke-test the image, SBOM and scan |
+| `python-docker` | FastAPI, Postgres, Alembic, uv, ruff, pytest, docker compose | lint, test in Docker, build, smoke-test, SBOM and scan |
 
 ## What is in the base
 
 | Path | Purpose |
 |---|---|
 | `AGENTS.md` | Rules every agent follows in this repo |
-| `GLOSSARY.md` | Project vocabulary (global terms live in the shared agent glossary) |
+| `GLOSSARY.md` | Project vocabulary |
 | `docs/adr/` | Architecture Decision Records, canonical home |
-| `docs/SCAFFOLD-STANDARD.md` | The written standard |
-| `.github/` | Issue forms, PR template, CODEOWNERS, labels, CI, release and guard workflows |
-| `scripts/` | Flavour apply, init, label sync |
+| `docs/SCAFFOLD-STANDARD.md` | The written standard behind every choice |
+| `.github/workflows/` | CI, managed quality gates, main guard, release, pin freshness, drift |
+| `.github/` | Issue forms, PR template, CODEOWNERS, labels, Dependabot |
+| `scripts/` | `apply-flavour`, `init`, `sync-labels`, `sync-from-template`, `check` (run the CI gates locally), `repo-settings` |
+
+## Keeping a repo up to date
+
+```bash
+bash scripts/sync-from-template.sh           # report drift against the latest release
+bash scripts/sync-from-template.sh --apply   # overwrite drifted files with the template's copy
+bash scripts/check.sh                        # run the CI lint and security gates locally (needs Docker)
+```
+
+Which files are managed is listed in `.github/template-managed.txt`. Everything else is yours.
+
+## Honest scorecard
+
+The template publishes its [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/DaurelMergui/repo-template) result. Pinned dependencies, token permissions, dependency updates, security policy, SAST and CI tests score well. Code review, contributors, fuzzing and the CII badge score low because they need more than one maintainer. We list them rather than hide them.
+
+## Docs
+
+- [Scaffold standard](docs/SCAFFOLD-STANDARD.md): every rule and the reason for it.
+- [Contributing](CONTRIBUTING.md) and [Security policy](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

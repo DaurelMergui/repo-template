@@ -7,5 +7,12 @@ grep -rl -e 'OWNER' -e 'PROJECT' --exclude-dir=.git --exclude-dir=node_modules -
   sed -i -e "s/@OWNER/@$owner/g" -e "s/^# PROJECT$/# $name/" "$f"
 done
 sed -i "s/\"name\": \"project\"/\"name\": \"$name\"/" package.json 2>/dev/null || true
-rm -rf docs/template-decisions
+rm -rf docs/template-decisions docs/assets CONTRIBUTING.md CODE_OF_CONDUCT.md
+# The template README is the template's own pitch; replace it with a stub for the new project.
+printf '# %s
+
+TODO: describe the project.
+
+Built from [repo-template](https://github.com/DaurelMergui/repo-template). See docs/SCAFFOLD-STANDARD.md.
+' "$name" > README.md
 echo "initialised $name for $owner"
