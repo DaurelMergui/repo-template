@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # One-time setup for a repo made from this template (ADR 0004).
 # Usage: bash scripts/setup.sh [--flavour <name|none>] [--name <project>] [--owner <github-user>]
+#                              [--agents claude,copilot,cursor,gemini|none] [--conventions hermes|none]
 #                              [--no-labels] [--yes]
 # Prompts for missing values when a terminal is attached. With no terminal, a missing
 # required value is a usage error: setup never guesses.
 # Exit: 0 done, 1 a step failed, 2 usage error or already set up.
 set -euo pipefail
 
-usage() { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { echo "setup: $*" >&2; exit 2; }
 
-flavour="" name="" owner="" labels=1 yes=0
+flavour="" name="" owner="" agents="" conventions="" labels=1 yes=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --flavour) flavour="${2:?--flavour needs a value}"; shift 2 ;;
@@ -18,7 +19,8 @@ while [ $# -gt 0 ]; do
     --owner) owner="${2:?--owner needs a value}"; shift 2 ;;
     --no-labels) labels=0; shift ;;
     --yes|-y) yes=1; shift ;;
-    --agents|--conventions) die "$1 is not available yet (see ADR 0005)" ;;
+    --agents) agents="${2:?--agents needs a value}"; shift 2 ;;
+    --conventions) conventions="${2:?--conventions needs a value}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; die "unknown option: $1" ;;
   esac
@@ -50,6 +52,28 @@ fi
 if [ "$flavour" != "none" ] && [ ! -d "flavours/$flavour" ]; then
   die "unknown flavour: $flavour (available: ${available}none)"
 fi
+if [ -z "$conventions" ]; then
+  if [ "$interactive" = 1 ] && [ "$yes" = 0 ]; then
+    conventions=$(ask "Conventions (hermes|none)" "none")
+  else
+    conventions="none"
+  fi
+fi
+if [ "$conventions" != "none" ] && [ ! -d "docs/conventions/$conventions" ]; then
+  die "unknown conventions: $conventions (available: $(cd docs/conventions && for d in */; do printf '%s ' "${d%/}"; done)none)"
+fi
+if [ -z "$agents" ]; then
+  if [ "$interactive" = 1 ] && [ "$yes" = 0 ]; then
+    agents=$(ask "Agent files besides AGENTS.md (claude,copilot,cursor,gemini|none)" "none")
+  else
+    agents="none"
+  fi
+fi
+if [ "$agents" != "none" ]; then
+  for a in $(echo "$agents" | tr ',' ' '); do
+    case "$a" in claude|copilot|cursor|gemini) ;; *) die "unknown agent: $a (one of: claude, copilot, cursor, gemini, none)" ;; esac
+  done
+fi
 # The name lands in sed expressions and package.json; keep it to a safe charset.
 printf '%s' "$name" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]*$' || die "invalid project name: $name (letters, digits, . _ - only)"
 
@@ -62,7 +86,7 @@ if [ -z "$owner" ]; then
 fi
 printf '%s' "$owner" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9-]*$' || die "invalid owner: $owner"
 
-echo "Setting up: flavour=$flavour name=$name owner=$owner labels=$([ "$labels" = 1 ] && echo yes || echo no)"
+echo "Setting up: flavour=$flavour name=$name owner=$owner conventions=$conventions agents=$agents labels=$([ "$labels" = 1 ] && echo yes || echo no)"
 if [ "$interactive" = 1 ] && [ "$yes" = 0 ]; then
   [ "$(ask "Continue? (y/n)" "y")" = "y" ] || { echo "aborted"; exit 1; }
 fi
@@ -76,7 +100,16 @@ if [ "$flavour" = "none" ]; then
 else
   bash "$here/apply-flavour.sh" "$flavour"
 fi
+if [ "$conventions" != "none" ]; then
+  c="docs/conventions/$conventions"
+  [ -f "$c/AGENTS.addendum.md" ] && cat "$c/AGENTS.addendum.md" >> AGENTS.md
+  [ -f "$c/labels.extra.yml" ] && cp "$c/labels.extra.yml" .github/labels.extra.yml
+  echo "applied conventions: $conventions"
+fi
 bash "$here/init.sh" "$name" "$owner"
+if [ "$agents" != "none" ]; then
+  bash "$here/sync-agents.sh" --add "$agents"
+fi
 
 if [ "$labels" = 1 ]; then
   if gh repo view >/dev/null 2>&1; then

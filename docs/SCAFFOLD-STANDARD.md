@@ -1,6 +1,6 @@
 # Scaffold Standard
 
-Every repo created from this template follows these rules. Words in bold are defined in the shared agent glossary.
+Every repo created from this template follows these rules. Words in bold are defined in `GLOSSARY.md` (or in the shared agent glossary when the `hermes` conventions are used).
 
 ## 1. Layout
 - Root has `README.md`, `AGENTS.md`, `GLOSSARY.md`, `LICENSE`, `.gitignore`, `.editorconfig`.
@@ -19,7 +19,7 @@ Every repo created from this template follows these rules. Words in bold are def
 ## 3. Issues and labels
 - GitHub Issues is the tracker. Issue forms: bug and enhancement.
 - State labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
-- Type labels: `bug`, `enhancement`. Owner labels: `agent:<name>`.
+- Type labels: `bug`, `enhancement`. Owner labels `agent:<name>` come with the `hermes` conventions (`.github/labels.extra.yml`).
 - New issues start `needs-triage`.
 - `docs/agents/` configures the engineering skills (tracker, triage labels, domain docs). Wayfinder labels (`wayfinder:map`, `wayfinder:<type>`) exist for large plans.
 
@@ -43,8 +43,9 @@ Every repo created from this template follows these rules. Words in bold are def
 - Never in the repo. Use GitHub Actions secrets. `.env` is git-ignored; ship `.env.example` with names only.
 
 ## 7. Agents
-- Agents authenticate with the operator's token (ADR in the shared project). Attribution comes from commit trailers and `agent:<name>` labels.
-- Agents follow `AGENTS.md`. Context budget: 200k tokens, handoff at about 100k.
+- Agents authenticate with the operator's token (ADR in the shared project). Attribution comes from commit trailers (and `agent:<name>` labels with the `hermes` conventions).
+- Agents follow `AGENTS.md`, a generic core. `setup.sh --conventions hermes` appends the operator conventions once (shared glossary, handoffs, 200k-token context budget); after that `AGENTS.md` belongs to the repo.
+- Tool-specific **agent files** are opt-in (`setup.sh --agents` or `scripts/sync-agents.sh --add`): `CLAUDE.md` is a pointer (`@AGENTS.md`); `.github/copilot-instructions.md`, `.cursor/rules/agents.mdc` and `GEMINI.md` are generated copies. Codex and OpenCode read `AGENTS.md` directly. `quality-gates.yml` runs `sync-agents.sh --check` and fails when a copy is stale. `sync-agents.sh` is template-managed; the generated files are not.
 
 ## 8. Throwaway repos
 - Repos made only to test the template are named `<name>-smoke-test`. The agent token cannot delete repos (least privilege), so archive them when finished: `gh repo archive <owner>/<name> --yes`. The operator deletes them in the GitHub UI.

@@ -1,0 +1,6 @@
+- {name: "agent:zeus", color: 5319e7, description: Owned by Zeus}
+- {name: "agent:cofounder", color: 5319e7, description: Owned by cofounder}
+- {name: "agent:devops", color: 5319e7, description: Owned by devops}
+- {name: "agent:finance", color: 5319e7, description: Owned by finance}
+- {name: "agent:researcher", color: 5319e7, description: Owned by researcher}
+- {name: "agent:content", color: 5319e7, description: Owned by content}
