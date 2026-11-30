@@ -57,6 +57,21 @@ jobs:
           echo "exit $code"
           [ "$code" -le 1 ]
 
+  setup-script:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: setup.sh accepts valid input and rejects invalid input (ADR 0004)
+        run: bash .github/template-tests/setup.sh "$PWD"
+
   drift-script:
     runs-on: ubuntu-latest
     steps:
