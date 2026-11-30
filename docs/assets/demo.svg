@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="470" viewBox="0 0 1080 470" role="img" aria-label="Terminal demo of scripts/setup.sh">
+<style>text{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace;font-size:14px;white-space:pre}.cmd{fill:#7ee787}.out{fill:#c9d1d9}.err{fill:#ff7b72}.l{opacity:0;animation:show .01s forwards}@keyframes show{to{opacity:1}}</style>
+<rect width="1080" height="470" rx="10" fill="#0d1117"/><rect width="1080" height="34" rx="10" fill="#161b22"/>
+<circle cx="20" cy="17" r="6" fill="#ff5f56"/><circle cx="40" cy="17" r="6" fill="#ffbd2e"/><circle cx="60" cy="17" r="6" fill="#27c93f"/>
+<text class="l cmd" x="20" y="70" style="animation-delay:0.40s">$ bash scripts/setup.sh --flavour node-docker --name my-app --owner acme --agents claude,cursor --no-labels --yes</text>
+<text class="l out" x="20" y="92" style="animation-delay:1.30s">Setting up: flavour=node-docker name=my-app owner=acme conventions=none agents=claude,cursor labels=no</text>
+<text class="l out" x="20" y="114" style="animation-delay:1.48s">applied flavour node-docker; flavours/ removed</text>
+<text class="l out" x="20" y="136" style="animation-delay:1.66s">initialised my-app for acme</text>
+<text class="l out" x="20" y="158" style="animation-delay:1.84s">wrote CLAUDE.md</text>
+<text class="l out" x="20" y="180" style="animation-delay:2.02s">wrote .cursor/rules/agents.mdc</text>
+<text class="l out" x="20" y="202" style="animation-delay:2.20s">done. Next: fill in GLOSSARY.md, record the first ADRs, push, and run scripts/repo-settings.sh.</text>
+<text class="l out" x="20" y="224" style="animation-delay:2.38s"></text>
+<text class="l cmd" x="20" y="246" style="animation-delay:2.56s">$ cat CLAUDE.md</text>
+<text class="l out" x="20" y="268" style="animation-delay:3.46s">@AGENTS.md</text>
+<text class="l out" x="20" y="290" style="animation-delay:3.64s"></text>
+<text class="l cmd" x="20" y="312" style="animation-delay:3.82s">$ bash scripts/sync-agents.sh --check</text>
+<text class="l out" x="20" y="334" style="animation-delay:4.72s">ok: CLAUDE.md</text>
+<text class="l out" x="20" y="356" style="animation-delay:4.90s">ok: .cursor/rules/agents.mdc</text>
+<text class="l out" x="20" y="378" style="animation-delay:5.08s"></text>
+<text class="l cmd" x="20" y="400" style="animation-delay:5.26s">$ echo &#x27;- Never log secrets.&#x27; &gt;&gt; AGENTS.md &amp;&amp; bash scripts/sync-agents.sh --check</text>
+<text class="l out" x="20" y="422" style="animation-delay:6.16s">ok: CLAUDE.md</text>
+<text class="l err" x="20" y="444" style="animation-delay:6.34s">stale: .cursor/rules/agents.mdc differs from AGENTS.md; run: bash scripts/sync-agents.sh</text>
+</svg>
