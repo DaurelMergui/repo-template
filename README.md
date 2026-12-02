@@ -58,6 +58,16 @@ A flavour adds a stack on top of the base. Applying one copies it into the root 
 | `terraform` | Credential-free example module and environment, `terraform test`, provider locks for every platform | fmt, validate, TFLint, test, terraform-docs drift, Trivy and Checkov, plan on PRs |
 | `python-docker` | FastAPI, Postgres, Alembic, uv, ruff, pytest, docker compose | lint, test in Docker, build, smoke-test, SBOM and scan |
 
+## Verify a release
+
+Every release archive is signed with Sigstore (keyless) and has a GitHub build-provenance attestation. Check one before you trust it:
+
+```bash
+gh release download v0.9.0 -R DaurelMergui/repo-template
+gh attestation verify repo-template-v0.9.0.tar.gz -R DaurelMergui/repo-template
+cosign verify-blob repo-template-v0.9.0.tar.gz --bundle repo-template-v0.9.0.tar.gz.sigstore.json   --certificate-identity-regexp '^https://github.com/DaurelMergui/repo-template/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
 ## What is in the base
 
 | Path | Purpose |
