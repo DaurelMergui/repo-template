@@ -74,9 +74,8 @@ jobs:
           for d in modules/*/ envs/*/; do
             terraform -chdir="$d" init -input=false -backend=false -lockfile=readonly
             terraform -chdir="$d" validate
-            [ -d "$d/tests" ] && terraform -chdir="$d" test
+            if [ -d "$d/tests" ]; then terraform -chdir="$d" test; fi
           done
-          exit 0
       - name: Go version check
         if: matrix.flavour == 'go-docker'
         run: |
