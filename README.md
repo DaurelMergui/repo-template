@@ -58,6 +58,14 @@ A flavour adds a stack on top of the base. Applying one copies it into the root 
 | `terraform` | Credential-free example module and environment, `terraform test`, provider locks for every platform | fmt, validate, TFLint, test, terraform-docs drift, Trivy and Checkov, plan on PRs |
 | `python-docker` | FastAPI, Postgres, Alembic, uv, ruff, pytest, docker compose | lint, test in Docker, build, smoke-test, SBOM and scan |
 
+## Dev Container
+
+Every flavour ships a `.devcontainer/` with the right toolchain, Docker-in-Docker (so `scripts/check.sh` runs the same gates as CI), the GitHub CLI and the editor extensions. Open the template in a browser, or reopen your repo in a container:
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/DaurelMergui/repo-template)
+
+CI builds the container for the base and every flavour, then checks the toolchain it starts matches the flavour's own pin.
+
 ## Verify a release
 
 Every release archive is signed with Sigstore (keyless) and has a GitHub build-provenance attestation. Check one before you trust it:
