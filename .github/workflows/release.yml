@@ -1,8 +1,18 @@
 name: Release
 
+# On a version tag: build the source archive, sign it (Sigstore keyless), attest its provenance,
+# and publish a GitHub Release with the archive, its checksum and the signature bundle.
+# workflow_dispatch re-runs this for an existing tag (for example to add assets to an older release).
+# Signing and attestation run only in public repositories: Sigstore keyless signing writes to a public
+# transparency log, and artifact attestations need a paid plan for private repositories.
 on:
   push:
     tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build release assets for (for example v0.9.0)
+        required: true
 
 permissions:
   contents: read
@@ -12,12 +22,40 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+      REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.tag || github.ref_name }}
           persist-credentials: false
-      - name: Create GitHub Release with generated notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" --generate-notes --verify-tag
+      - name: Build the source archive and checksum
+        run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a version tag: $TAG"; exit 1 ;; esac
+          mkdir dist
+          name="${REPO#*/}-${TAG}"
+          git archive --format=tar.gz --prefix="${name}/" -o "dist/${name}.tar.gz" HEAD
+          (cd dist && sha256sum "${name}.tar.gz" > "${name}.tar.gz.sha256")
+          echo "ARCHIVE=dist/${name}.tar.gz" >> "$GITHUB_ENV"
+          ls -l dist
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: ${{ !github.event.repository.private }}
+      - name: Sign the archive (Sigstore keyless; bundle holds signature, certificate and log entry)
+        if: ${{ !github.event.repository.private }}
+        run: cosign sign-blob --yes --bundle "${ARCHIVE}.sigstore.json" "$ARCHIVE"
+      - name: Attest build provenance
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ env.ARCHIVE }}
+      - name: Create the GitHub Release, or add assets to an existing one
+        run: |
+          if gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* -R "$REPO" --clobber
+          else
+            gh release create "$TAG" dist/* -R "$REPO" --generate-notes --verify-tag
+          fi
