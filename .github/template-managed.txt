@@ -6,6 +6,8 @@
 .github/labels.yml
 .github/PULL_REQUEST_TEMPLATE.md
 .github/template-managed.txt
+.github/lint/requirements.in
+.github/lint/requirements.txt
 .github/workflows/main-guard.yml
 .github/workflows/pin-freshness.yml
 .github/workflows/quality-gates.yml

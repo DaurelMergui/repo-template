@@ -39,7 +39,7 @@ done < <(grep -hoE "release download v[0-9][0-9.]* -R [A-Za-z0-9._/-]+" $files |
 
 # pip and npm tools
 # shellcheck disable=SC2086
-yv=$(grep -hoE "yamllint==[0-9][0-9.]*" $files | head -1 | sed 's/.*==//')
+yv=$(grep -hoE "^yamllint==[0-9][0-9.]*" .github/lint/requirements.txt 2>/dev/null | head -1 | sed 's/.*==//')
 if [ -n "$yv" ]; then
   yl=$(python3 -c "import json,urllib.request as u; print(json.load(u.urlopen('https://pypi.org/pypi/yamllint/json'))['info']['version'])" 2>/dev/null)
   report yamllint "$yv" "$yl"
