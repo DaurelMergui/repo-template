@@ -86,7 +86,8 @@ cosign verify-blob repo-template-v0.9.0.tar.gz --bundle repo-template-v0.9.0.tar
 | `docs/SCAFFOLD-STANDARD.md` | The written standard behind every choice |
 | `.github/workflows/` | CI, managed quality gates, main guard, release, pin freshness, drift |
 | `.github/` | Issue forms, PR template, CODEOWNERS, labels, Dependabot |
-| `scripts/` | `apply-flavour`, `init`, `sync-labels`, `sync-from-template`, `check` (run the CI gates locally), `repo-settings` |
+| `.devcontainer/` | Dev Container with the flavour's toolchain |
+| `scripts/` | `setup` (one-time entry point), `sync-agents`, `sync-from-template`, `check` (run the CI gates locally), `check-pins`, `sync-labels`, `repo-settings`; `apply-flavour` and `init` are called by `setup` |
 
 ## Agent files
 
