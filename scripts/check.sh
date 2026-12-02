@@ -43,10 +43,9 @@ if [ -n "$sc" ]; then
   gate shellcheck docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck-alpine:stable shellcheck $sc
 fi
 
-yv=$(ver yamllint)
-if [ -n "$yv" ]; then
-  gate yamllint docker run --rm -v "$PWD:/repo" -w /repo python:3-slim sh -c "pip install --quiet --root-user-action=ignore yamllint==$yv && yamllint -c .yamllint.yml ."
-else skip yamllint "not pinned in quality-gates.yml or ci.yml"; fi
+if [ -f .github/lint/requirements.txt ]; then
+  gate yamllint docker run --rm -v "$PWD:/repo" -w /repo python:3-slim sh -c "pip install --quiet --root-user-action=ignore --require-hashes -r .github/lint/requirements.txt && yamllint -c .yamllint.yml ."
+else skip yamllint "no .github/lint/requirements.txt"; fi
 
 mv=$(ver markdownlint-cli2)
 if [ -n "$mv" ] && command -v npx >/dev/null; then

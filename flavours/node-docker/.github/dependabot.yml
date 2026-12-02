@@ -8,6 +8,13 @@ updates:
     cooldown:
       default-days: 7
     labels: [enhancement, agent:zeus]
+  - package-ecosystem: pip
+    directory: /.github/lint
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [enhancement, agent:zeus]
   - package-ecosystem: npm
     directory: /
     schedule:
