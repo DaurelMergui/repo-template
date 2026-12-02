@@ -94,9 +94,9 @@ fi
 here="$(cd "$(dirname "$0")" && pwd)"
 if [ "$flavour" = "none" ]; then
   rm -rf flavours
-  # Keep only the github-actions entry; the rest point at flavour folders that do not exist.
+  # Keep only the base entries (actions, lint pip, devcontainer); the rest point at flavour folders that do not exist.
   sed -i -e '/package-ecosystem: npm/,$d' -e '1{/^# Template repo only/d}' .github/dependabot.yml
-  echo "no flavour; flavours/ removed, dependabot.yml trimmed to github-actions"
+  echo "no flavour; flavours/ removed, dependabot.yml trimmed to the base entries"
 else
   bash "$here/apply-flavour.sh" "$flavour"
 fi

@@ -15,6 +15,13 @@ updates:
     cooldown:
       default-days: 7
     labels: [enhancement, agent:zeus]
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [enhancement, agent:zeus]
   - package-ecosystem: npm
     directory: /flavours/node-docker
     schedule:
@@ -68,6 +75,13 @@ updates:
     directories:
       - /flavours/terraform/envs/*
       - /flavours/terraform/modules/*
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [enhancement, agent:zeus]
+  - package-ecosystem: devcontainers
+    directories: ["/flavours/*"]
     schedule:
       interval: weekly
     cooldown:
