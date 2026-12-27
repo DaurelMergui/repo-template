@@ -38,12 +38,13 @@ jobs:
           {
             echo "Weekly pin check found tools pinned behind their latest release."
             echo
-            grep -E '^(BEHIND|[0-9]+ pin)' pins.txt | sed 's/^/    /'
+            grep -E '^(BEHIND|ERROR|[0-9]+ (pin|lookup))' pins.txt | sed 's/^/    /'
             echo
             echo "Update each pin (tag and digest) in the workflow, run: bash scripts/check.sh, then open a PR."
           } > body.md
           n=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
           if [ -n "$n" ]; then gh issue edit "$n" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
       - name: Fail on lookup errors
-        if: steps.check.outputs.code == '2'
-        run: exit 1
+        if: steps.check.outputs.code == '2' || steps.check.outputs.code == '1'
+        run: |
+          if grep -q '^ERROR' pins.txt; then exit 1; fi

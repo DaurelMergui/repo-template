@@ -78,12 +78,12 @@ jobs:
       - name: Trivy config scan (misconfigurations; HIGH/CRITICAL)
         run: |
           docker run --rm -v "$PWD:/work" -w /work \
-            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             config --exit-code 1 --severity HIGH,CRITICAL .
       - name: Checkov (policy checks on the Terraform)
         run: |
           docker run --rm -v "$PWD:/work" -w /work \
-            bridgecrew/checkov:3.4.11@sha256:68da9ede242807850ab346b533dc1e4d2b00e15a9e6b4b595654d39c7f2e2566 \
+            bridgecrew/checkov:3.4.16@sha256:6188757e379c3e9874afb7ad9c33be7a7035c9cee8a98018b5350c26721fa296 \
             --config-file .checkov.yml -d .
       - name: Plan (pull requests; shown in the job summary)
         if: github.event_name == 'pull_request'
