@@ -40,7 +40,7 @@ jobs:
           python3 -m pip install --quiet --require-hashes -r .github/lint/requirements.txt
           yamllint -c .yamllint.yml .
       - name: markdownlint
-        run: npx --yes markdownlint-cli2@0.24.2 "**/*.md"
+        run: npx --yes markdownlint-cli2@0.25.0 "**/*.md"
 
   # Not a required check until it has run clean for a week.
   security:
@@ -58,7 +58,7 @@ jobs:
       - name: zizmor (workflow security)
         run: |
           docker run --rm -v "$PWD:/repo" -w /repo \
-            ghcr.io/zizmorcore/zizmor:1.32.0@sha256:3014cc8f68f663935f69b3c3e0e41f5ce102b268d97db13db0f62208747f860d \
+            ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516 \
             --offline .
       - name: pinact (every action pinned to a full SHA whose version comment is true)
         env:
@@ -77,19 +77,19 @@ jobs:
             [ -f "$df" ] || continue
             echo "== $df"
             docker run --rm -i \
-              hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d \
+              hadolint/hadolint:v2.17.0@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569 \
               < "$df" || exit 1
           done
       - name: Trivy config scan (Dockerfiles and compose files, whole tree)
         run: |
           docker run --rm -v "$PWD:/work" -w /work \
-            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             config --exit-code 1 --severity HIGH,CRITICAL .
       - name: osv-scanner (dependency vulnerabilities)
         run: |
           set +e
           docker run --rm -v "$PWD:/repo" -w /repo \
-            ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde \
+            ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612 \
             scan source -r /repo
           rc=$?
           # 128 = no lockfiles found; the template ships none (flavour lockfiles are generated per repo)

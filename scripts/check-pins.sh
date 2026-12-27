@@ -19,16 +19,22 @@ report() { # <name> <pinned> <latest>
   else echo "BEHIND $1: pinned $p, latest $l"; behind=$((behind + 1)); fi
 }
 
-gh_latest() { gh api "repos/$1/releases/latest" --jq .tag_name 2>/dev/null; }
+gh_latest() { # prints nothing on failure (gh writes the API error body to stdout)
+  local tag
+  tag=$(gh api "repos/$1/releases/latest" --jq .tag_name 2>/dev/null) && echo "$tag"
+}
 
-# Container images: <registry/>owner/name:tag@sha256:digest. The GitHub repo is owner/name.
+# Container images: <registry/>owner/name:tag@sha256:digest. The GitHub repo is owner/name,
+# except where the Docker Hub namespace differs from the GitHub owner.
 # shellcheck disable=SC2086
 images=$(grep -hoE "[a-z0-9./-]+/[a-z0-9._-]+:[v0-9][A-Za-z0-9._-]*@sha256:[0-9a-f]{64}" $files | sort -u)
 for ref in $images; do
   ref="${ref#//}"
-  path="${ref%%:*}"; path="${path#ghcr.io/}"
+  path="${ref%%:*}"; path="${path#ghcr.io/}"; path="${path#quay.io/}"
+  repo="$path"
+  [ "$path" = bridgecrew/checkov ] && repo=bridgecrewio/checkov
   tag="${ref#*:}"; tag="${tag%%@*}"
-  report "$path" "$tag" "$(gh_latest "$path")"
+  report "$path" "$tag" "$(gh_latest "$repo")"
 done
 
 # Release binary downloaded with gh

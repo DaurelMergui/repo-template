@@ -117,16 +117,16 @@ jobs:
       - name: Trivy image scan (CVEs in OS packages and libraries; HIGH/CRITICAL with a fix available)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress flavour-test
       - name: SBOM (Syft) and Grype scan (second opinion; HIGH/CRITICAL with a fix available)
         run: |
           mkdir -p sbom
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/sbom:/out" \
-            ghcr.io/anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a \
+            ghcr.io/anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 \
             flavour-test -o spdx-json=/out/sbom.spdx.json
           docker run --rm -v "$PWD/sbom:/out" \
-            ghcr.io/anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c \
+            ghcr.io/anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77 \
             sbom:/out/sbom.spdx.json --fail-on high --only-fixed
       - name: Keep the SBOM
         if: always()
@@ -192,16 +192,16 @@ jobs:
       - name: Trivy image scan (CVEs in OS packages and libraries; HIGH/CRITICAL with a fix available)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress app:ci
       - name: SBOM (Syft) and Grype scan (second opinion; HIGH/CRITICAL with a fix available)
         run: |
           mkdir -p sbom
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/sbom:/out" \
-            ghcr.io/anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a \
+            ghcr.io/anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 \
             app:ci -o spdx-json=/out/sbom.spdx.json
           docker run --rm -v "$PWD/sbom:/out" \
-            ghcr.io/anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c \
+            ghcr.io/anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77 \
             sbom:/out/sbom.spdx.json --fail-on high --only-fixed
       - name: Keep the SBOM
         if: always()
@@ -238,7 +238,7 @@ jobs:
       - name: Semgrep OSS (static analysis, community rules)
         run: |
           docker run --rm -v "$PWD:/src" -w /src \
-            semgrep/semgrep:1.186.0@sha256:6e1b04340e60e910fbb4ddbf3c857ab0918f064417ad5ac530014ccb3cf8c8f1 \
+            semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402 \
             semgrep scan --config p/default --metrics=off --error --exclude node_modules .
 
   flavour-go:
@@ -275,16 +275,16 @@ jobs:
       - name: Trivy image scan (CVEs in OS packages and libraries; HIGH/CRITICAL with a fix available)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress app:ci
       - name: SBOM (Syft) and Grype scan (second opinion; HIGH/CRITICAL with a fix available)
         run: |
           mkdir -p sbom
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/sbom:/out" \
-            ghcr.io/anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a \
+            ghcr.io/anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 \
             app:ci -o spdx-json=/out/sbom.spdx.json
           docker run --rm -v "$PWD/sbom:/out" \
-            ghcr.io/anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c \
+            ghcr.io/anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77 \
             sbom:/out/sbom.spdx.json --fail-on high --only-fixed
       - name: Keep the SBOM
         if: always()
@@ -297,7 +297,7 @@ jobs:
       - name: Trivy config scan (Dockerfile and compose misconfigurations)
         run: |
           docker run --rm -v "$PWD:/work" -w /work \
-            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             config --exit-code 1 --severity HIGH,CRITICAL .
       - name: Smoke test image
         run: |
@@ -376,12 +376,12 @@ jobs:
       - name: Trivy config scan (misconfigurations; HIGH/CRITICAL)
         run: |
           docker run --rm -v "$PWD:/work" -w /work \
-            ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             config --exit-code 1 --severity HIGH,CRITICAL .
       - name: Checkov (policy checks on the Terraform)
         run: |
           docker run --rm -v "$PWD:/work" -w /work \
-            bridgecrew/checkov:3.4.11@sha256:68da9ede242807850ab346b533dc1e4d2b00e15a9e6b4b595654d39c7f2e2566 \
+            bridgecrew/checkov:3.4.16@sha256:6188757e379c3e9874afb7ad9c33be7a7035c9cee8a98018b5350c26721fa296 \
             --config-file .checkov.yml -d .
       - name: Plan (pull requests; shown in the job summary)
         if: github.event_name == 'pull_request'
