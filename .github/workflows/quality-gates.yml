@@ -70,11 +70,10 @@ jobs:
           tar -xzf pinact_linux_amd64.tar.gz pinact
           ./pinact run --check --verify
           rm -f pinact pinact_linux_amd64.tar.gz
-      - name: hadolint (every Dockerfile)
+      - name: hadolint (every tracked Dockerfile)
         run: |
-          shopt -s nullglob
-          for df in Dockerfile flavours/*/Dockerfile; do
-            [ -f "$df" ] || continue
+          mapfile -t files < <(git ls-files -- '*Dockerfile' '*Dockerfile.*' ':!*.dockerignore')
+          for df in "${files[@]}"; do
             echo "== $df"
             docker run --rm -i \
               hadolint/hadolint:v2.17.0@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569 \
