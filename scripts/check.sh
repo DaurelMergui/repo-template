@@ -64,11 +64,10 @@ else skip zizmor "not pinned in quality-gates.yml or ci.yml"; fi
 
 img=$(pin hadolint/hadolint)
 if [ -n "$img" ]; then
-  for df in Dockerfile flavours/*/Dockerfile; do
-    [ -f "$df" ] || continue
-    hadolint_one() { docker run --rm -i "$img" < "$1"; }
+  hadolint_one() { docker run --rm -i "$img" < "$1"; }
+  while IFS= read -r df; do
     gate "hadolint $df" hadolint_one "$df"
-  done
+  done < <(git ls-files -- '*Dockerfile' '*Dockerfile.*' ':!*.dockerignore')
 else skip hadolint "not pinned in quality-gates.yml or ci.yml"; fi
 
 img=$(pin aquasecurity/trivy)
