@@ -30,9 +30,9 @@ gate() {
 }
 skip() { echo "== $1"; echo "   skipped: $2"; }
 
+wf=$(ls .github/workflows/*.yml flavours/*/.github/workflows/*.yml 2>/dev/null)
 img=$(pin rhysd/actionlint)
 if [ -n "$img" ]; then
-  wf=$(ls .github/workflows/*.yml flavours/*/.github/workflows/*.yml 2>/dev/null)
   # shellcheck disable=SC2086
   gate actionlint docker run --rm -v "$PWD:/repo" -w /repo "$img" -color $wf
 else skip actionlint "not pinned in quality-gates.yml or ci.yml"; fi
@@ -60,7 +60,8 @@ else skip gitleaks "not pinned in quality-gates.yml or ci.yml"; fi
 
 img=$(pin zizmorcore/zizmor)
 if [ -n "$img" ]; then
-  gate zizmor docker run --rm -v "$PWD:/repo" -w /repo "$img" --offline .
+  # shellcheck disable=SC2086
+  gate zizmor docker run --rm -v "$PWD:/repo" -w /repo "$img" --offline . $wf
 else skip zizmor "not pinned in quality-gates.yml or ci.yml"; fi
 
 img=$(pin hadolint/hadolint)

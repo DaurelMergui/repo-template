@@ -61,9 +61,12 @@ jobs:
             git --no-banner --redact --verbose /repo
       - name: zizmor (workflow security)
         run: |
+          # A directory argument covers only its root .github, so flavour workflows are listed by name.
+          shopt -s nullglob
+          files=(.github/workflows/*.yml flavours/*/.github/workflows/*.yml)
           docker run --rm -v "$PWD:/repo" -w /repo \
             ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516 \
-            --offline .
+            --offline . "${files[@]}"
       - name: pinact (every action pinned to a full SHA whose version comment is true)
         env:
           # The actions live on github.com, where a Gitea job token is not valid.
