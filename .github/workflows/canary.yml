@@ -12,8 +12,8 @@ permissions:
 
 jobs:
   adopt:
-    # Template-only: adopted repos do not need it.
-    if: github.repository == 'DaurelMergui/repo-template'
+    # Template-only: adopted repos do not need it. Runs where the work happens, not on the GitHub mirror.
+    if: github.server_url != 'https://github.com' && github.repository == 'DaurelMergui/repo-template'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -26,7 +26,9 @@ jobs:
       - name: Adopt the template in a scratch repo
         run: |
           T="$PWD"
-          W=$(mktemp -d)
+          # Inside the workspace: on a Gitea runner containers cannot see the job's /tmp and would scan an empty folder.
+          W="$PWD/.canary"
+          mkdir "$W"
           git archive HEAD | tar -x -C "$W"
           cd "$W"
           git init -q
@@ -41,6 +43,7 @@ jobs:
           TEMPLATE_DIR="$T" bash scripts/sync-from-template.sh
       - name: Local gates (scripts/check.sh) pass in adopted form, none skipped
         run: |
+          set -o pipefail # without it, tee hides a failure of the command before it
           cd "$W"
           test -f .github/workflows/quality-gates.yml
           bash scripts/check.sh | tee check.out
@@ -90,13 +93,14 @@ jobs:
       contents: read
       issues: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Open or update the canary issue
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          REPO: ${{ github.repository }}
         run: |
           title="Monthly canary failed"
           echo "The monthly canary (adopt the template, run the gates, build the image) failed. Run: $RUN_URL" > body.md
-          n=$(gh issue list -R "$REPO" --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          if [ -n "$n" ]; then gh issue comment "$n" -R "$REPO" --body-file body.md; else gh issue create -R "$REPO" --title "$title" --body-file body.md; fi
+          python3 scripts/forge.py issue-upsert "$title" body.md --existing comment

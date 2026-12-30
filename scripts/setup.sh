@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time setup for a repo made from this template (ADR 0004).
-# Usage: bash scripts/setup.sh [--flavour <name|none>] [--name <project>] [--owner <github-user>]
+# Usage: bash scripts/setup.sh [--flavour <name|none>] [--name <project>] [--owner <user>]
 #                              [--agents claude,copilot,cursor,gemini|none] [--conventions hermes|none]
 #                              [--no-labels] [--yes]
 # Prompts for missing values when a terminal is attached. With no terminal, a missing
@@ -75,16 +75,16 @@ if [ "$agents" != "none" ]; then
   done
 fi
 # The name lands in sed expressions and package.json; keep it to a safe charset.
-printf '%s' "$name" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]*$' || die "invalid project name: $name (letters, digits, . _ - only)"
+grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]*$' <<< "$name" || die "invalid project name: $name (letters, digits, . _ - only)"
 
 if [ -z "$owner" ]; then
-  owner=$(gh api user --jq .login 2>/dev/null || true)
+  owner=$(python3 "$(dirname "$0")/forge.py" whoami 2>/dev/null || true)
   if [ -z "$owner" ]; then
-    [ "$interactive" = 1 ] || die "--owner is required when gh is not signed in"
-    owner=$(ask "GitHub owner" "")
+    [ "$interactive" = 1 ] || die "--owner is required when no forge login is found"
+    owner=$(ask "Owner" "")
   fi
 fi
-printf '%s' "$owner" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9-]*$' || die "invalid owner: $owner"
+grep -Eq '^[A-Za-z0-9][A-Za-z0-9-]*$' <<< "$owner" || die "invalid owner: $owner"
 
 echo "Setting up: flavour=$flavour name=$name owner=$owner conventions=$conventions agents=$agents labels=$([ "$labels" = 1 ] && echo yes || echo no)"
 if [ "$interactive" = 1 ] && [ "$yes" = 0 ]; then
@@ -94,9 +94,8 @@ fi
 here="$(cd "$(dirname "$0")" && pwd)"
 if [ "$flavour" = "none" ]; then
   rm -rf flavours
-  # Keep only the base entries (actions, lint pip, devcontainer); the rest point at flavour folders that do not exist.
-  sed -i -e '/package-ecosystem: npm/,$d' -e '1{/^# Template repo only/d}' .github/dependabot.yml
-  echo "no flavour; flavours/ removed, dependabot.yml trimmed to the base entries"
+  cp .github/dependabot.base.yml .github/dependabot.yml
+  echo "no flavour; flavours/ removed, base dependabot.yml installed"
 else
   bash "$here/apply-flavour.sh" "$flavour"
 fi
@@ -112,10 +111,10 @@ if [ "$agents" != "none" ]; then
 fi
 
 if [ "$labels" = 1 ]; then
-  if gh repo view >/dev/null 2>&1; then
+  if python3 "$here/forge.py" repo-exists >/dev/null 2>&1; then
     bash "$here/sync-labels.sh"
   else
-    echo "setup: no GitHub repo for this folder; skipped labels. Run scripts/sync-labels.sh after pushing." >&2
+    echo "setup: no GitHub or Gitea repo for this folder; skipped labels. Run scripts/sync-labels.sh after pushing." >&2
   fi
 fi
 

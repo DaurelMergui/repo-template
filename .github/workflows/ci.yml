@@ -27,6 +27,8 @@ jobs:
           exit $missing
 
   windows-scripts:
+    # Needs a hosted Windows runner; Gitea runs Linux jobs only.
+    if: github.server_url == 'https://github.com'
     runs-on: windows-latest
     defaults:
       run:
@@ -60,7 +62,7 @@ jobs:
   setup-script:
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(github.server_url == 'https://github.com' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -386,6 +388,7 @@ jobs:
       - name: Plan (pull requests; shown in the job summary)
         if: github.event_name == 'pull_request'
         run: |
+          set -o pipefail # without it, tee hides a failure of the command before it
           terraform -chdir=envs/dev init -input=false -lockfile=readonly
           terraform -chdir=envs/dev plan -input=false -no-color | tee plan.txt
           { echo '### terraform plan (envs/dev)'; echo '```'; tail -n 60 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -411,6 +414,8 @@ jobs:
       - name: Apply the flavour
         if: ${{ matrix.flavour != 'none' }}
         run: bash scripts/apply-flavour.sh "${{ matrix.flavour }}"
+      - name: Give the workspace to the container user when the job runs as root (Gitea)
+        run: if [ "$(id -u)" -eq 0 ]; then chown -R 1000:1000 .; fi
       - name: Start the Dev Container
         run: npx --yes @devcontainers/cli@0.91.0 up --workspace-folder .
       - name: Toolchain matches the pins

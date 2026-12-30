@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create or update the labels in .github/labels.yml (and .github/labels.extra.yml if present) on the current repo. Needs gh and python3.
+# Create or update the labels in .github/labels.yml (and .github/labels.extra.yml if present) on the current repo (GitHub or Gitea). Needs python3.
 set -euo pipefail
 python3 - <<'PY' | while IFS=$'\t' read -r name color desc; do
 import os, re
@@ -11,5 +11,5 @@ for path in (".github/labels.yml", ".github/labels.extra.yml"):
         if m:
             print("\t".join(m.groups()))
 PY
-  gh label create "$name" --color "$color" --description "$desc" --force
+  python3 scripts/forge.py label-set "$name" "$color" "$desc" </dev/null
 done

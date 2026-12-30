@@ -15,8 +15,8 @@ permissions:
 
 jobs:
   analyze:
-    # Template-only: private repos created from the template do not need it.
-    if: github.repository == 'DaurelMergui/repo-template'
+    # Template-only: private repos created from the template do not need it. CodeQL runs only on GitHub.
+    if: github.server_url == 'https://github.com' && github.repository == 'DaurelMergui/repo-template'
     runs-on: ubuntu-latest
     permissions:
       contents: read

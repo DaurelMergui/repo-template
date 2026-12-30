@@ -30,18 +30,19 @@ gate() {
 }
 skip() { echo "== $1"; echo "   skipped: $2"; }
 
+wf=$(ls .github/workflows/*.yml flavours/*/.github/workflows/*.yml 2>/dev/null)
 img=$(pin rhysd/actionlint)
 if [ -n "$img" ]; then
-  wf=$(ls .github/workflows/*.yml flavours/*/.github/workflows/*.yml 2>/dev/null)
   # shellcheck disable=SC2086
   gate actionlint docker run --rm -v "$PWD:/repo" -w /repo "$img" -color $wf
 else skip actionlint "not pinned in quality-gates.yml or ci.yml"; fi
 
 sc=$(ls scripts/*.sh flavours/*/scripts/*.sh 2>/dev/null)
-if [ -n "$sc" ]; then
+img=$(pin koalaman/shellcheck)
+if [ -n "$sc" ] && [ -n "$img" ]; then
   # shellcheck disable=SC2086
-  gate shellcheck docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck-alpine:stable shellcheck $sc
-fi
+  gate shellcheck docker run --rm -v "$PWD:/mnt" -w /mnt "$img" $sc
+elif [ -n "$sc" ]; then skip shellcheck "not pinned in quality-gates.yml or ci.yml"; fi
 
 if [ -f .github/lint/requirements.txt ]; then
   gate yamllint docker run --rm -v "$PWD:/repo" -w /repo python:3-slim sh -c "pip install --quiet --root-user-action=ignore --require-hashes -r .github/lint/requirements.txt && yamllint -c .yamllint.yml ."
@@ -59,7 +60,8 @@ else skip gitleaks "not pinned in quality-gates.yml or ci.yml"; fi
 
 img=$(pin zizmorcore/zizmor)
 if [ -n "$img" ]; then
-  gate zizmor docker run --rm -v "$PWD:/repo" -w /repo "$img" --offline .
+  # shellcheck disable=SC2086
+  gate zizmor docker run --rm -v "$PWD:/repo" -w /repo "$img" --offline . $wf
 else skip zizmor "not pinned in quality-gates.yml or ci.yml"; fi
 
 img=$(pin hadolint/hadolint)

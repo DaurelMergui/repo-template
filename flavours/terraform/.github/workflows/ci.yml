@@ -88,6 +88,7 @@ jobs:
       - name: Plan (pull requests; shown in the job summary)
         if: github.event_name == 'pull_request'
         run: |
+          set -o pipefail # without it, tee hides a failure of the command before it
           terraform -chdir=envs/dev init -input=false -lockfile=readonly
           terraform -chdir=envs/dev plan -input=false -no-color | tee plan.txt
           { echo '### terraform plan (envs/dev)'; echo '```'; tail -n 60 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

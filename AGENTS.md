@@ -11,23 +11,23 @@ Rules for every agent working in this repo.
 - Never contradict an `accepted` ADR. Escalate to the operator (the repo owner who merges) instead.
 - Agents may propose ADRs (`status: proposed`). Only the operator accepts them.
 
-## Git and GitHub
+## Git and the forge
 - Never push or merge to `main`. Work on a branch, open a pull request, and wait for the operator to merge.
-- Issues on GitHub are the tracker. Use the triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`).
+- Issues on the forge that hosts the repo (GitHub or Gitea) are the tracker. Use the triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`).
 - Add a `Co-authored-by` or `Agent: <name>` trailer to commits so attribution survives a shared token.
 - Run lint and tests before opening a PR; show the output in the PR.
 - Verification commands (lint, tests, builds) must print their output and exit code. Never pipe them through `tail`, `head` or `grep`, and never report a check as passed unless you saw it pass.
-- Before pushing to a branch that has an open PR, run `gh pr view --json state`. If it is `MERGED` or `CLOSED`, start a new branch from `main`. Open the PR only when the branch is final.
+- Before pushing to a branch that has an open PR, check its state (`gh pr view --json state`, or `python3 scripts/forge.py api GET /repos/{repo}/pulls/<n>` on Gitea). If it is `MERGED` or `CLOSED`, start a new branch from `main`. Open the PR only when the branch is final.
 
 ## Safety
-- No secrets in code, commits, issues or chat. Use GitHub Actions secrets or the operator's secret store.
+- No secrets in code, commits, issues or chat. Use Actions secrets or the operator's secret store.
 - Any action that could cause downtime, data loss, spend or publication: stop and escalate.
 
 ## Agent skills
 
 ### Issue tracker
 
-Issues live in GitHub Issues (use the `gh` CLI). See `docs/agents/issue-tracker.md`.
+Issues live on the forge that hosts the repo: `gh` on GitHub, `scripts/forge.py` on Gitea. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

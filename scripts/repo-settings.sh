@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Apply repo settings the standard expects. Run once per repo. Needs gh, authenticated with admin rights on the repo.
+# Apply repo settings the standard expects (merged PR branches are deleted automatically).
+# Usage: bash scripts/repo-settings.sh [owner/repo]. Run once per repo, with admin rights on it. GitHub or Gitea.
 set -euo pipefail
-repo="${1:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
-# Merged PR branches are deleted automatically.
-gh api -X PATCH "repos/$repo" -F delete_branch_on_merge=true --jq '"\(.full_name): delete_branch_on_merge=\(.delete_branch_on_merge)"'
+python3 "$(dirname "$0")/forge.py" repo-settings "$@"

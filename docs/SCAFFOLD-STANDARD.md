@@ -17,7 +17,7 @@ Every repo created from this template follows these rules. Words in bold are def
 - Private repos on a free plan cannot use branch protection. The `main-guard` workflow detects direct pushes to `main` and fails; `AGENTS.md` forbids them. Upgrade to GitHub Pro to enforce.
 
 ## 3. Issues and labels
-- GitHub Issues is the tracker. Issue forms: bug and enhancement.
+- Issues on the forge that hosts the repo (GitHub or Gitea) are the tracker. Issue forms: bug and enhancement.
 - State labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
 - Type labels: `bug`, `enhancement`. Owner labels `agent:<name>` come with the `hermes` conventions (`.github/labels.extra.yml`).
 - New issues start `needs-triage`.
@@ -36,11 +36,11 @@ Every repo created from this template follows these rules. Words in bold are def
 - `.github/dependabot.yml` keeps those pins, and the flavour's dependencies (npm, uv, Go modules, Terraform providers, Docker images), the hash-locked lint tools and the Dev Container features, current with weekly PRs. A flavour ships its own `dependabot.yml`; a repo with no flavour keeps only the base entries: `github-actions`, the lint-tool `pip` entry and `devcontainers` (`setup.sh` trims the rest).
 
 ## 5. Releases
-- Semver tags `vMAJOR.MINOR.PATCH`. Pushing a tag creates a GitHub Release with notes generated from merged PR titles.
+- Semver tags `vMAJOR.MINOR.PATCH`. Pushing a tag creates a release with notes generated from merged PR titles. Only GitHub releases of public repos are signed and attested.
 - PR titles are written as the change, in the imperative ("Add health check").
 
 ## 6. Secrets
-- Never in the repo. Use GitHub Actions secrets. `.env` is git-ignored; ship `.env.example` with names only.
+- Never in the repo. Use Actions secrets. `.env` is git-ignored; ship `.env.example` with names only.
 
 ## 7. Agents
 - Agents authenticate with the operator's token (ADR in the shared project). Attribution comes from commit trailers (and `agent:<name>` labels with the `hermes` conventions).

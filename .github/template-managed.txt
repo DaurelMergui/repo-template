@@ -19,6 +19,7 @@ docs/agents/triage-labels.md
 scripts/check-pins.sh
 scripts/sync-agents.sh
 scripts/check.sh
+scripts/forge.py
 scripts/repo-settings.sh
 scripts/sync-from-template.sh
 scripts/sync-labels.sh
