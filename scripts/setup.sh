@@ -111,7 +111,8 @@ if [ "$agents" != "none" ]; then
 fi
 
 if [ "$labels" = 1 ]; then
-  if python3 "$here/forge.py" repo-exists >/dev/null 2>&1; then
+  # Relative path: native Windows Python cannot open the /c/... form of $here.
+  if python3 scripts/forge.py repo-exists >/dev/null 2>&1; then
     bash "$here/sync-labels.sh"
   else
     echo "setup: no GitHub or Gitea repo for this folder; skipped labels. Run scripts/sync-labels.sh after pushing." >&2
