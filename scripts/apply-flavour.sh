@@ -4,6 +4,6 @@ set -euo pipefail
 f="${1:?flavour name required}"
 src="flavours/$f"
 [ -d "$src" ] || { echo "unknown flavour: $f (available: $(cd flavours && echo *))"; exit 1; }
-cp -r "$src"/. .
+cp -R "$src"/. .
 rm -rf flavours
 echo "applied flavour $f; flavours/ removed"

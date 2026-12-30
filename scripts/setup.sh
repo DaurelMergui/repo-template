@@ -75,7 +75,7 @@ if [ "$agents" != "none" ]; then
   done
 fi
 # The name lands in sed expressions and package.json; keep it to a safe charset.
-printf '%s' "$name" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]*$' || die "invalid project name: $name (letters, digits, . _ - only)"
+grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]*$' <<< "$name" || die "invalid project name: $name (letters, digits, . _ - only)"
 
 if [ -z "$owner" ]; then
   owner=$(python3 "$(dirname "$0")/forge.py" whoami 2>/dev/null || true)
@@ -84,7 +84,7 @@ if [ -z "$owner" ]; then
     owner=$(ask "Owner" "")
   fi
 fi
-printf '%s' "$owner" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9-]*$' || die "invalid owner: $owner"
+grep -Eq '^[A-Za-z0-9][A-Za-z0-9-]*$' <<< "$owner" || die "invalid owner: $owner"
 
 echo "Setting up: flavour=$flavour name=$name owner=$owner conventions=$conventions agents=$agents labels=$([ "$labels" = 1 ] && echo yes || echo no)"
 if [ "$interactive" = 1 ] && [ "$yes" = 0 ]; then

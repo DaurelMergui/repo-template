@@ -32,7 +32,11 @@ jobs:
         run: |
           shopt -s nullglob
           files=(scripts/*.sh flavours/*/scripts/*.sh)
-          if [ "${#files[@]}" -gt 0 ]; then shellcheck "${files[@]}"; fi
+          if [ "${#files[@]}" -gt 0 ]; then
+            docker run --rm -v "$PWD:/mnt" -w /mnt \
+              koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149 \
+              "${files[@]}"
+          fi
       - name: agent files match AGENTS.md
         run: bash scripts/sync-agents.sh --check
       - name: yamllint
@@ -69,7 +73,8 @@ jobs:
           curl -fsSLO https://github.com/suzuki-shunsuke/pinact/releases/download/v5.0.2/pinact_linux_amd64.tar.gz
           echo "7f003d8f51e984c2264d2009d430e3e0e87ae404a0e2dc2a9a277b0f731bf5b7  pinact_linux_amd64.tar.gz" | sha256sum -c -
           tar -xzf pinact_linux_amd64.tar.gz pinact
-          ./pinact run --check --verify
+          # Without this pinact asks the forge that runs the job, and on Gitea the actions are not there.
+          GITHUB_API_URL=https://api.github.com ./pinact run --check --verify
           rm -f pinact pinact_linux_amd64.tar.gz
       - name: hadolint (every tracked Dockerfile)
         run: |
