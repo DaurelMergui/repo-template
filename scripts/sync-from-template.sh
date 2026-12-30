@@ -17,7 +17,7 @@ if [ -n "${TEMPLATE_DIR:-}" ]; then
   ref="local"
 else
   if [ -z "$ref" ]; then
-    ref=$(gh release view -R "$template" --json tagName --jq .tagName 2>/dev/null || echo main)
+    ref=$(python3 "$(dirname "$0")/forge.py" latest-release "$template" 2>/dev/null || echo main)
   fi
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT

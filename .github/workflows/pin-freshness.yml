@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   pins:
+    # Skipped on the template's GitHub copy: it is a mirror and its issues are not used.
+    if: github.server_url != 'https://github.com' || github.repository != 'DaurelMergui/repo-template'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,6 +26,7 @@ jobs:
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_COM_READ_TOKEN: ${{ secrets.GH_COM_READ_TOKEN }}
         run: |
           set +e
           bash scripts/check-pins.sh > pins.txt 2>&1
@@ -42,8 +45,7 @@ jobs:
             echo
             echo "Update each pin (tag and digest) in the workflow, run: bash scripts/check.sh, then open a PR."
           } > body.md
-          n=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          if [ -n "$n" ]; then gh issue edit "$n" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
+          python3 scripts/forge.py issue-upsert "$title" body.md
       - name: Fail on lookup errors
         if: steps.check.outputs.code == '2' || steps.check.outputs.code == '1'
         run: |

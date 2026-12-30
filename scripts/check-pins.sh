@@ -2,7 +2,7 @@
 # Usage: bash scripts/check-pins.sh
 # Dependabot does not update the tool versions pinned inside workflow `run:` steps.
 # This lists the ones that are behind the latest release. Exit 1 when any is behind, 2 on a lookup error.
-# Needs gh (authenticated), python3, and npm for markdownlint-cli2.
+# Needs python3, and npm for markdownlint-cli2. Set GH_COM_READ_TOKEN or sign in with gh to avoid GitHub's anonymous rate limit.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
@@ -19,9 +19,8 @@ report() { # <name> <pinned> <latest>
   else echo "BEHIND $1: pinned $p, latest $l"; behind=$((behind + 1)); fi
 }
 
-gh_latest() { # prints nothing on failure (gh writes the API error body to stdout)
-  local tag
-  tag=$(gh api "repos/$1/releases/latest" --jq .tag_name 2>/dev/null) && echo "$tag"
+gh_latest() { # prints nothing on failure
+  python3 scripts/forge.py latest-release "$1" 2>/dev/null
 }
 
 # Container images: <registry/>owner/name:tag@sha256:digest. The GitHub repo is owner/name,
@@ -37,11 +36,11 @@ for ref in $images; do
   report "$path" "$tag" "$(gh_latest "$repo")"
 done
 
-# Release binary downloaded with gh
+# Release binary downloaded from a GitHub release
 # shellcheck disable=SC2086
-while read -r _ _ v _ r; do
-  report "$r" "$v" "$(gh_latest "$r")"
-done < <(grep -hoE "release download v[0-9][0-9.]* -R [A-Za-z0-9._/-]+" $files | sort -u)
+while IFS=/ read -r _ _ _ o r _ _ v; do
+  report "$o/$r" "$v" "$(gh_latest "$o/$r")"
+done < <(grep -hoE "https://github.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/releases/download/v[0-9][0-9.]*" $files | sort -u)
 
 # pip and npm tools
 # shellcheck disable=SC2086

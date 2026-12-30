@@ -14,8 +14,8 @@ permissions:
 
 jobs:
   analysis:
-    # Template-only: private repos created from the template cannot publish results.
-    if: github.repository == 'DaurelMergui/repo-template'
+    # Template-only: private repos created from the template cannot publish results. Scores GitHub repos only.
+    if: github.server_url == 'https://github.com' && github.repository == 'DaurelMergui/repo-template'
     runs-on: ubuntu-latest
     permissions:
       contents: read

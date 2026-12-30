@@ -62,10 +62,11 @@ jobs:
             --offline .
       - name: pinact (every action pinned to a full SHA whose version comment is true)
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          # The actions live on github.com, where a Gitea job token is not valid.
+          GITHUB_TOKEN: ${{ github.server_url == 'https://github.com' && github.token || secrets.GH_COM_READ_TOKEN }}
         run: |
           # Release binary, not an image: pinact publishes no container image. The checksum pins the exact build.
-          gh release download v5.0.2 -R suzuki-shunsuke/pinact -p pinact_linux_amd64.tar.gz
+          curl -fsSLO https://github.com/suzuki-shunsuke/pinact/releases/download/v5.0.2/pinact_linux_amd64.tar.gz
           echo "7f003d8f51e984c2264d2009d430e3e0e87ae404a0e2dc2a9a277b0f731bf5b7  pinact_linux_amd64.tar.gz" | sha256sum -c -
           tar -xzf pinact_linux_amd64.tar.gz pinact
           ./pinact run --check --verify

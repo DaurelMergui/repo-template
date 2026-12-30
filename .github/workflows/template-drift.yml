@@ -34,13 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          title="Template drift detected"
-          open=$(gh issue list --state open --search "$title in:title" --json number --jq length)
-          if [ "$open" -eq 0 ]; then
-            gh issue create --title "$title" --label needs-triage --body-file drift.txt
-          else
-            echo "drift issue already open"
-          fi
+          python3 scripts/forge.py issue-upsert "Template drift detected" drift.txt --label needs-triage --existing keep
       - name: Fail on fetch errors
         if: steps.check.outputs.code == '2'
         run: exit 1

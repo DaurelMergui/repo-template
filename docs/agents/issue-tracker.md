@@ -1,6 +1,8 @@
-# Issue tracker: GitHub
+# Issue tracker: GitHub or Gitea
 
-Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+Issues and specs for this repo live as issues on the forge that hosts it (`git remote get-url origin`). On GitHub, use the `gh` CLI for all operations.
+
+On Gitea `gh` does not work: call the REST API with `python3 scripts/forge.py api METHOD PATH [JSON]`, for example `python3 scripts/forge.py api GET '/repos/{repo}/issues?state=open'` or `python3 scripts/forge.py api POST '/repos/{repo}/issues' '{"title": "...", "body": "..."}'`. Labels are set by numeric id there. The `gh` commands below show what each operation must do.
 
 ## Conventions
 
