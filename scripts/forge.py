@@ -65,13 +65,16 @@ def token_for(server):
 
 
 def request(method, url, token="", data=None, ctype="application/json"):
+    if urllib.parse.urlparse(url).scheme not in ("https", "http"):
+        raise ValueError(f"refusing non-HTTP URL: {url}")
     head = {"Accept": "application/json", "User-Agent": "forge.py"}
     if token:
         head["Authorization"] = "token " + token
     if data is not None:
         head["Content-Type"] = ctype
     req = urllib.request.Request(url, method=method, data=data, headers=head)
-    with urllib.request.urlopen(req, timeout=120) as r:
+    # The scheme is checked above, so file:// and similar cannot be reached.
+    with urllib.request.urlopen(req, timeout=120) as r:  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
         body = r.read()
     return json.loads(body) if body else None
 
