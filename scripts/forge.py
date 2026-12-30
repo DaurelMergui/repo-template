@@ -2,7 +2,7 @@
 """Small client for the forge that hosts this repo: GitHub or Gitea. Standard library only.
 
 Usage: python3 scripts/forge.py <command> [args]
-  api METHOD PATH [JSON]          call the REST API, print the JSON answer ({repo} expands to owner/name)
+  api METHOD PATH [JSON]          call the REST API, print the JSON answer; {repo} is owner/name
   whoami                          login name of the current token
   repo-exists                     exit 0 when origin points at a repo that the token can see
   latest-release [OWNER/REPO]     latest release tag of a repo on github.com
@@ -13,8 +13,10 @@ Usage: python3 scripts/forge.py <command> [args]
   repo-settings [OWNER/REPO]      delete PR branches after merge
 
 The forge comes from GITHUB_SERVER_URL and GITHUB_REPOSITORY in CI, else from the origin remote.
-Token: FORGE_TOKEN, GH_TOKEN or GITHUB_TOKEN; else `gh auth token` (github.com) or git's credential helper.
+Token: FORGE_TOKEN, GH_TOKEN or GITHUB_TOKEN; else `gh auth token` (github.com) or git's
+credential helper.
 """
+
 import json
 import mimetypes
 import os
@@ -32,7 +34,7 @@ GITHUB = "https://github.com"
 def run(*cmd, stdin=None):
     try:
         env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
-        r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, env=env, check=False)
+        r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, env=env, check=False)  # noqa: S603 (fixed argument lists, no shell)
     except OSError:
         return ""
     return r.stdout.strip() if r.returncode == 0 else ""
@@ -72,9 +74,9 @@ def request(method, url, token="", data=None, ctype="application/json"):
         head["Authorization"] = "token " + token
     if data is not None:
         head["Content-Type"] = ctype
-    req = urllib.request.Request(url, method=method, data=data, headers=head)
+    req = urllib.request.Request(url, method=method, data=data, headers=head)  # noqa: S310
     # The scheme is checked above, so file:// and similar cannot be reached.
-    with urllib.request.urlopen(req, timeout=120) as r:  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+    with urllib.request.urlopen(req, timeout=120) as r:  # noqa: S310  # nosemgrep
         body = r.read()
     return json.loads(body) if body else None
 
@@ -164,7 +166,11 @@ class Forge:
                 request("POST", rel["upload_url"].split("{")[0] + q, self.token, data, ctype)
             else:
                 mark = uuid.uuid4().hex
-                head = f'--{mark}\r\nContent-Disposition: form-data; name="attachment"; filename="{name}"\r\nContent-Type: {ctype}\r\n\r\n'
+                head = (
+                    f"--{mark}\r\nContent-Disposition: form-data; "
+                    f'name="attachment"; filename="{name}"\r\n'
+                    f"Content-Type: {ctype}\r\n\r\n"
+                )
                 url = f"{self.base}/repos/{self.repo}/releases/{rel['id']}/assets{q}"
                 data = head.encode() + data + f"\r\n--{mark}--\r\n".encode()
                 request("POST", url, self.token, data, f"multipart/form-data; boundary={mark}")
@@ -175,7 +181,9 @@ class Forge:
 def notes(tag):
     """Release notes from the merge commits since the previous version tag. Needs full history."""
     prev = run("git", "describe", "--tags", "--abbrev=0", "--match", "v*", tag + "^")
-    log = run("git", "log", "--first-parent", "--format=%s%x1f%b%x1e", f"{prev}..{tag}" if prev else tag)
+    log = run(
+        "git", "log", "--first-parent", "--format=%s%x1f%b%x1e", f"{prev}..{tag}" if prev else tag
+    )
     out = []
     for entry in filter(str.strip, log.split("\x1e")):
         subject, _, body = entry.strip().partition("\x1f")
@@ -192,7 +200,10 @@ def latest_release(repo):
     tok = os.environ.get("GH_COM_READ_TOKEN", "")
     if not tok:
         in_ci = os.environ.get("GITHUB_SERVER_URL")
-        tok = os.environ.get("GH_TOKEN", "") if in_ci == GITHUB else "" if in_ci else run("gh", "auth", "token")
+        if in_ci == GITHUB:
+            tok = os.environ.get("GH_TOKEN", "")
+        elif not in_ci:
+            tok = run("gh", "auth", "token")
     return request("GET", f"https://api.github.com/repos/{repo}/releases/latest", tok)["tag_name"]
 
 
@@ -201,7 +212,7 @@ def option(args, name, default=None):
         return default
     i = args.index(name)
     value = args[i + 1]
-    del args[i:i + 2]
+    del args[i : i + 2]
     return value
 
 
@@ -213,7 +224,8 @@ def main(argv):
     if cmd == "latest-release":
         print(latest_release(args[0]))
     elif cmd == "api":
-        print(json.dumps(Forge().api(args[0].upper(), args[1], json.loads(args[2]) if len(args) > 2 else None), indent=2))
+        payload = json.loads(args[2]) if len(args) > 2 else None
+        print(json.dumps(Forge().api(args[0].upper(), args[1], payload), indent=2))
     elif cmd == "whoami":
         print(Forge().api("GET", "/user")["login"])
     elif cmd == "repo-exists":
