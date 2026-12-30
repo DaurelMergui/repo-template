@@ -41,6 +41,7 @@ jobs:
           TEMPLATE_DIR="$T" bash scripts/sync-from-template.sh
       - name: Local gates (scripts/check.sh) pass in adopted form, none skipped
         run: |
+          set -o pipefail # without it, tee hides a failure of the command before it
           cd "$W"
           test -f .github/workflows/quality-gates.yml
           bash scripts/check.sh | tee check.out
