@@ -26,7 +26,9 @@ jobs:
       - name: Adopt the template in a scratch repo
         run: |
           T="$PWD"
-          W=$(mktemp -d)
+          # Inside the workspace: on a Gitea runner containers cannot see the job's /tmp and would scan an empty folder.
+          W="$PWD/.canary"
+          mkdir "$W"
           git archive HEAD | tar -x -C "$W"
           cd "$W"
           git init -q
