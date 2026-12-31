@@ -430,3 +430,14 @@ jobs:
           out=$(npx --yes @devcontainers/cli@0.91.0 exec --workspace-folder . bash -lc "$PROBE")
           echo "$out"
           echo "$out" | grep -qF "$EXPECT"
+      - name: Remove the Dev Container, its images and volumes
+        # The self-hosted runner keeps its Docker engine, so leftovers pile up run after run.
+        if: always()
+        run: |
+          for id in $(docker ps -aq --filter "label=devcontainer.local_folder=$PWD"); do
+            image=$(docker inspect -f '{{.Config.Image}}' "$id")
+            volumes=$(docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' "$id")
+            docker rm -f -v "$id"
+            docker image rm "$image" "${image%-uid}" || true
+            for volume in $volumes; do docker volume rm "$volume" || true; done
+          done
