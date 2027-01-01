@@ -55,7 +55,13 @@ else skip markdownlint "needs npx and a pin in quality-gates.yml or ci.yml"; fi
 
 img=$(pin gitleaks/gitleaks)
 if [ -n "$img" ]; then
-  gate gitleaks docker run --rm -v "$PWD:/repo" -w /repo "$img" git --no-banner --redact --verbose /repo
+  # In a worktree .git is a file that points outside the checkout. Without the common git directory
+  # gitleaks cannot read the history, scans nothing and still exits 0.
+  gitdir=$(git rev-parse --path-format=absolute --git-dir) &&
+    common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 2
+  gate gitleaks docker run --rm -v "$PWD:/repo" -v "$common:/gitdir:ro" \
+    -e "GIT_DIR=/gitdir${gitdir#"$common"}" -e GIT_WORK_TREE=/repo -w /repo \
+    "$img" git --no-banner --redact --verbose /repo
 else skip gitleaks "not pinned in quality-gates.yml or ci.yml"; fi
 
 img=$(pin zizmorcore/zizmor)
