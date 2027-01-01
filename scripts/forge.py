@@ -66,8 +66,9 @@ def token_for(server):
     if server == GITHUB:
         return run("gh", "auth", "token")
     # Git for Windows' helper-selector opens a window even with GIT_TERMINAL_PROMPT=0.
-    selector = run("git", "config", "--get-urlmatch", "credential.helper", server) == "helper-selector"
-    if selector and not run("git", "config", "credential.helperselector.selected"):
+    helper = run("git", "config", "--get-urlmatch", "credential.helper", server)
+    chosen = "credential.helperselector.selected"
+    if helper == "helper-selector" and not run("git", "config", chosen):
         return ""
     u = urllib.parse.urlparse(server)
     out = run("git", "credential", "fill", stdin=f"protocol={u.scheme}\nhost={u.netloc}\n\n")
