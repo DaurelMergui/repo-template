@@ -13,8 +13,8 @@ Usage: python3 scripts/forge.py <command> [args]
   repo-settings [OWNER/REPO]      delete PR branches after merge
 
 The forge comes from GITHUB_SERVER_URL and GITHUB_REPOSITORY in CI, else from the origin remote.
-Token: FORGE_TOKEN, GH_TOKEN or GITHUB_TOKEN; else `gh auth token` (github.com) or git's
-credential helper.
+Token: FORGE_TOKEN; GH_TOKEN or GITHUB_TOKEN for github.com and in CI; else `gh auth token`
+(github.com) or git's credential helper.
 """
 
 import json
@@ -56,11 +56,19 @@ def locate():
 
 
 def token_for(server):
-    for name in ("FORGE_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"):
+    # Outside CI, GH_TOKEN and GITHUB_TOKEN belong to github.com and must not reach another server.
+    names = ["FORGE_TOKEN"]
+    if server == GITHUB or os.environ.get("GITHUB_ACTIONS"):
+        names += ["GH_TOKEN", "GITHUB_TOKEN"]
+    for name in names:
         if os.environ.get(name):
             return os.environ[name]
     if server == GITHUB:
         return run("gh", "auth", "token")
+    # Git for Windows' helper-selector opens a window even with GIT_TERMINAL_PROMPT=0.
+    selector = run("git", "config", "--get-urlmatch", "credential.helper", server) == "helper-selector"
+    if selector and not run("git", "config", "credential.helperselector.selected"):
+        return ""
     u = urllib.parse.urlparse(server)
     out = run("git", "credential", "fill", stdin=f"protocol={u.scheme}\nhost={u.netloc}\n\n")
     return dict(line.split("=", 1) for line in out.splitlines() if "=" in line).get("password", "")
